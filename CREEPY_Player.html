@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audio Spectrum Player - Multi VU</title>
+    <title>Creepy Player v1.0</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -160,6 +160,76 @@
             flex-wrap: wrap;
             justify-content: center;
             align-items: center;
+        }
+
+        .fullscreen-btn {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            color: #9ca3af;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(31, 41, 55, 0.8);
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .fullscreen-btn svg {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        /* Style pour le mode plein écran */
+        .vu-container:fullscreen {
+            background: #000000;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vu-container:-webkit-full-screen {
+            background: #000000;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vu-container:fullscreen .vu-meters,
+        .vu-container:fullscreen .canvas-container {
+            width: 100vw;
+            height: 100vh;
+            max-width: 100vw;
+            max-height: 100vh;
+            border-radius: 0;
+        }
+
+        .vu-container:-webkit-full-screen .vu-meters,
+        .vu-container:-webkit-full-screen .canvas-container {
+            width: 100vw;
+            height: 100vh;
+            max-width: 100vw;
+            max-height: 100vh;
+            border-radius: 0;
+        }
+
+        .vu-container:fullscreen .level-indicators {
+            display: none;
+        }
+
+        .vu-container:-webkit-full-screen .level-indicators {
+            display: none;
         }
 
         .selector-separator {
@@ -715,6 +785,59 @@
             padding: 1rem;
             font-size: 0.875rem;
         }
+
+        /* Keyboard shortcuts help */
+        .keyboard-help {
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(75, 85, 99, 0.3);
+            border-radius: 0 0 2rem 2rem;
+            padding: 1rem 2rem;
+            margin: -1.5rem -2.5rem -2.5rem -2.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .keyboard-help-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #9ca3af;
+        }
+
+        .keyboard-key {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.5);
+            border-radius: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            color: #10b981;
+            min-width: 2rem;
+            text-align: center;
+        }
+
+        .reactive-colors-indicator {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            color: #10b981;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -723,27 +846,43 @@
         <div class="corner-accent bottom-right"></div>
         
         <div class="header">
-            <h1 class="title">CREEPY PLAYER</h1>
+            <h1 class="title">CREEPY PLAYER V 1.0</h1>
             <div class="title-underline"></div>
         </div>
 
         <!-- VU Mode Selector -->
         <div class="vu-selector">
-            <button class="vu-mode-btn active" data-mode="bars">BARRES</button>
-            <button class="vu-mode-btn" data-mode="waveform">ONDE SONORE</button>
-            <button class="vu-mode-btn" data-mode="circular">CIRCULAIRE</button>
+            <button class="vu-mode-btn active" data-mode="bars">BARS</button>
+            <button class="vu-mode-btn" data-mode="waveform">WAVEFORM</button>
+            <button class="vu-mode-btn" data-mode="circular">CIRCULAR</button>
             <button class="vu-mode-btn" data-mode="spectrum">SPECTRUM ANALYZER</button>
             <button class="vu-mode-btn" data-mode="waterfall">WATERFALL</button>
+            <button class="vu-mode-btn" data-mode="mirrored">BARS MIRRORED</button>
+            <button class="vu-mode-btn" data-mode="waveRing">WAVEFORM RING</button>
+            <button class="vu-mode-btn" data-mode="particles">PARTICLE STORM</button>
+            <button class="vu-mode-btn" data-mode="oscilloXY">OSCILLOSCOPE XY</button>
+            
+            <div class="selector-separator"></div>
+            
+            <button class="fullscreen-btn" id="fullscreenBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                </svg>
+                FULLSCREEN
+            </button>
             
             <div class="selector-separator"></div>
             
             <div class="color-selector">
-                <span class="color-label">COULEURS:</span>
-                <button class="color-btn color-fire active" data-color="fire" title="Feu (Rouge-Orange)"></button>
-                <button class="color-btn color-ice" data-color="ice" title="Glace (Bleu-Cyan)"></button>
-                <button class="color-btn color-nature" data-color="nature" title="Nature (Vert-Jaune)"></button>
-                <button class="color-btn color-neon" data-color="neon" title="Néon (Violet-Rose)"></button>
-                <button class="color-btn color-ocean" data-color="ocean" title="Océan (Bleu foncé)"></button>
+                <span class="color-label">COLORS:</span>
+                <button class="color-btn color-fire active" data-color="fire" title="Fire (Red-Orange)"></button>
+                <button class="color-btn color-ice" data-color="ice" title="Ice (Blue-Cyan)"></button>
+                <button class="color-btn color-nature" data-color="nature" title="Nature (Green-Yellow)"></button>
+                <button class="color-btn color-neon" data-color="neon" title="Neon (Purple-Pink)"></button>
+                <button class="color-btn color-ocean" data-color="ocean" title="Ocean (Dark Blue)"></button>
+                <button class="fullscreen-btn" id="reactiveColorsBtn" style="margin-left: 0.5rem;">
+                    🎨 REACTIVE
+                </button>
             </div>
         </div>
 
@@ -814,8 +953,8 @@
                         <line x1="12" y1="3" x2="12" y2="15"></line>
                     </svg>
                     <div>
-                        <span class="drop-zone-text">Glissez un ou plusieurs fichiers audio ici</span>
-                        <span class="drop-zone-subtext"> ou cliquez</span>
+                        <span class="drop-zone-text">Drag and drop audio files here</span>
+                        <span class="drop-zone-subtext"> or click</span>
                     </div>
                     <div class="file-name hidden" id="fileName"></div>
                 </div>
@@ -838,6 +977,47 @@
         <div class="status">
             <div class="status-indicator" id="statusIndicator"></div>
             <span class="status-text" id="statusText">NO FILE LOADED</span>
+        </div>
+
+        <!-- Keyboard shortcuts help -->
+        <div class="keyboard-help">
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">SPACE</span>
+                <span>Play/Pause</span>
+            </div>
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">←/→</span>
+                <span>Previous/Next track</span>
+            </div>
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">↑/↓</span>
+                <span>Volume +/-</span>
+            </div>
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">1-9</span>
+                <span>Change visualizer</span>
+            </div>
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">C</span>
+                <span>Change color</span>
+            </div>
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">R</span>
+                <span>Reactive Colors</span>
+            </div>
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">F</span>
+                <span>Fullscreen</span>
+            </div>
+            <div class="keyboard-help-item">
+                <span class="keyboard-key">ESC</span>
+                <span>Exit fullscreen</span>
+            </div>
+        </div>
+
+        <!-- Reactive Colors Indicator -->
+        <div class="reactive-colors-indicator hidden" id="reactiveIndicator">
+            🎨 REACTIVE MODE
         </div>
 
         <audio id="audio"></audio>
@@ -873,6 +1053,11 @@
         const clearPlaylistBtn = document.getElementById('clearPlaylist');
         const prevTrackBtn = document.getElementById('prevTrack');
         const nextTrackBtn = document.getElementById('nextTrack');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const vuContainer = document.querySelector('.vu-container');
+        const reactiveColorsBtn = document.getElementById('reactiveColorsBtn');
+        const reactiveIndicator = document.getElementById('reactiveIndicator');
+        const colorButtons = document.querySelectorAll('.color-btn');
 
         let audioContext;
         let analyser;
@@ -888,8 +1073,26 @@
         let barPeaks = new Array(64).fill(0);
         let barPeakDecay = 0.98; // Descente plus lente
         let currentColorScheme = 'fire'; // Palette de couleur active
+        let particles = []; // Système de particules
+        let reactiveColorsMode = false; // Mode couleurs réactives
+        let lastColorChange = 0; // Timestamp du dernier changement de couleur
 
         const NUM_BARS = 64;
+
+        // Map des visualiseurs pour les raccourcis clavier
+        const visualizerMap = [
+            'bars',        // 1
+            'waveform',    // 2
+            'circular',    // 3
+            'spectrum',    // 4
+            'waterfall',   // 5
+            'mirrored',    // 6
+            'waveRing',    // 7
+            'particles',   // 8
+            'oscilloXY'    // 9
+        ];
+
+        const colorSchemesArray = ['fire', 'ice', 'nature', 'neon', 'ocean'];
 
         // Color schemes for spectrum visualization
         const colorSchemes = {
@@ -1030,19 +1233,31 @@
         }
 
         // Color scheme selection
-        const colorButtons = document.querySelectorAll('.color-btn');
         colorButtons.forEach(btn => {
             btn.addEventListener('click', () => {
+                // Si on clique manuellement, désactiver le mode reactive
+                if (reactiveColorsMode) {
+                    reactiveColorsMode = false;
+                    reactiveColorsBtn.classList.remove('active');
+                    reactiveIndicator.classList.add('hidden');
+                    colorButtons.forEach(b => {
+                        b.style.opacity = '1';
+                        b.style.pointerEvents = 'auto';
+                    });
+                }
+                
                 colorButtons.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentColorScheme = btn.dataset.color;
                 
-                // Clear waterfall canvas when changing colors for immediate visual feedback
+                // Clear/reinit for specific modes when changing colors
                 if (currentMode === 'waterfall') {
                     const width = canvasContainer.offsetWidth;
                     const height = canvasContainer.offsetHeight;
                     ctx.fillStyle = '#000000';
                     ctx.fillRect(0, 0, width, height);
+                } else if (currentMode === 'particles') {
+                    initParticles(); // Reset particles avec nouvelles couleurs
                 }
             });
         });
@@ -1153,7 +1368,7 @@
         function updatePlaylistUI() {
             if (playlist.length === 0) {
                 playlistContainer.classList.add('hidden');
-                playlistItems.innerHTML = '<div class="playlist-empty">Aucun fichier dans la playlist</div>';
+                playlistItems.innerHTML = '<div class="playlist-empty">No files in playlist</div>';
                 return;
             }
             
@@ -1302,10 +1517,18 @@
                     levelIndicators.classList.add('hidden');
                     setupCanvas();
                     
-                    // Clear canvas for waterfall mode to start fresh
+                    // Clear canvas for specific modes
+                    const width = canvasContainer.offsetWidth;
+                    const height = canvasContainer.offsetHeight;
+                    
                     if (currentMode === 'waterfall') {
-                        const width = canvasContainer.offsetWidth;
-                        const height = canvasContainer.offsetHeight;
+                        ctx.fillStyle = '#000000';
+                        ctx.fillRect(0, 0, width, height);
+                    } else if (currentMode === 'particles') {
+                        initParticles();
+                        ctx.fillStyle = '#000000';
+                        ctx.fillRect(0, 0, width, height);
+                    } else if (currentMode === 'oscilloXY') {
                         ctx.fillStyle = '#000000';
                         ctx.fillRect(0, 0, width, height);
                     }
@@ -1405,37 +1628,39 @@
             const width = canvasContainer.offsetWidth;
             const height = canvasContainer.offsetHeight;
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, width, height);
 
             const scheme = colorSchemes[currentColorScheme];
-            const mainHue = scheme.hueStart + scheme.hueRange / 2;
 
             ctx.lineWidth = 2;
-            ctx.strokeStyle = `hsl(${mainHue}, ${scheme.saturation}%, 60%)`;
             ctx.shadowBlur = 10;
-            ctx.shadowColor = ctx.strokeStyle;
 
-            ctx.beginPath();
+            // Dessiner par segments colorés
+            const segmentSize = Math.floor(bufferLength / 50);
+            
+            for (let seg = 0; seg < bufferLength - segmentSize; seg += segmentSize) {
+                const ratio = seg / bufferLength;
+                const hue = scheme.hueStart + ratio * scheme.hueRange;
+                ctx.strokeStyle = `hsl(${hue}, ${scheme.saturation}%, 60%)`;
+                ctx.shadowColor = ctx.strokeStyle;
+                
+                ctx.beginPath();
+                const sliceWidth = width / bufferLength;
+                
+                for (let i = seg; i < Math.min(seg + segmentSize + 1, bufferLength); i++) {
+                    const v = dataArray[i] / 128.0;
+                    const y = v * height / 2;
+                    const x = i * sliceWidth;
 
-            const sliceWidth = width / bufferLength;
-            let x = 0;
-
-            for (let i = 0; i < bufferLength; i++) {
-                const v = dataArray[i] / 128.0;
-                const y = v * height / 2;
-
-                if (i === 0) {
-                    ctx.moveTo(x, y);
-                } else {
-                    ctx.lineTo(x, y);
+                    if (i === seg) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
                 }
-
-                x += sliceWidth;
+                ctx.stroke();
             }
-
-            ctx.lineTo(width, height / 2);
-            ctx.stroke();
         }
 
         function drawCircular() {
@@ -1499,6 +1724,304 @@
             }
         }
 
+        function drawOscilloXY() {
+            if (!audioContext) return;
+            
+            const bufferLength = analyser.fftSize;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+
+            const width = canvasContainer.offsetWidth;
+            const height = canvasContainer.offsetHeight;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const scale = Math.min(width, height) / 2; // Élargi de /3 à /2
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, width, height);
+
+            const scheme = colorSchemes[currentColorScheme];
+
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 10;
+
+            // Oscilloscope XY : utilise les données avec un décalage de phase pour simuler stéréo
+            const phaseShift = Math.floor(bufferLength / 4);
+            
+            // Dessiner par segments colorés
+            const segmentSize = Math.floor(bufferLength / 50); // Segments plus petits pour plus de variation
+            
+            for (let seg = 0; seg < bufferLength - phaseShift - segmentSize; seg += segmentSize) {
+                // Couleur basée sur la position dans le buffer
+                const ratio = seg / (bufferLength - phaseShift);
+                const hue = scheme.hueStart + ratio * scheme.hueRange;
+                ctx.strokeStyle = `hsl(${hue}, ${scheme.saturation}%, 50%)`;
+                ctx.shadowColor = ctx.strokeStyle;
+                
+                ctx.beginPath();
+                for (let i = seg; i < Math.min(seg + segmentSize + 1, bufferLength - phaseShift); i++) {
+                    // Canal X (échantillon actuel)
+                    const x = ((dataArray[i] / 128.0) - 1) * scale + centerX;
+                    // Canal Y (échantillon avec phase shift)
+                    const y = ((dataArray[i + phaseShift] / 128.0) - 1) * scale + centerY;
+
+                    if (i === seg) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+            
+            // Ajouter des axes de référence
+            ctx.strokeStyle = 'rgba(100, 100, 100, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.shadowBlur = 0;
+            
+            // Axe vertical
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, height);
+            ctx.stroke();
+            
+            // Axe horizontal
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(width, centerY);
+            ctx.stroke();
+        }
+
+        // Particle system
+        class Particle {
+            constructor(x, y, freqRatio, amplitude, scheme) {
+                this.x = x;
+                this.y = y;
+                this.freqRatio = freqRatio; // Position relative (0-1) dans le spectre
+                this.amplitude = amplitude;
+                // Vitesse initiale beaucoup plus élevée pour couvrir toute la surface
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8;
+                this.life = 1.0;
+                this.size = 2 + Math.random() * 3;
+                // Calculer la teinte basée sur la position dans le spectre
+                this.hue = scheme.hueStart + freqRatio * scheme.hueRange;
+                this.scheme = scheme;
+            }
+            
+            update(energy) {
+                // Mouvement influencé par l'énergie
+                const force = energy * 0.2;
+                this.vx += (Math.random() - 0.5) * force;
+                this.vy += (Math.random() - 0.5) * force;
+                
+                // Friction réduite pour qu'elles voyagent plus loin
+                this.vx *= 0.99;
+                this.vy *= 0.99;
+                
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                this.life -= 0.008; // Vie plus longue pour parcourir plus de distance
+            }
+            
+            draw(ctx) {
+                // Utiliser deux couleurs de la palette : une pour le début (haute énergie) et une pour la fin (basse énergie)
+                const energyHue = this.scheme.hueStart + this.freqRatio * this.scheme.hueRange;
+                const fadeHue = this.scheme.hueStart + ((this.freqRatio + 0.5) % 1.0) * this.scheme.hueRange; // Décalage de 50% dans la palette
+                
+                // Interpoler entre les deux teintes selon la vie
+                const hue = energyHue + (fadeHue - energyHue) * (1 - this.life);
+                
+                const brightness = this.scheme.brightnessBase + this.life * this.scheme.brightnessRange;
+                ctx.fillStyle = `hsla(${hue}, ${this.scheme.saturation}%, ${brightness}%, ${this.life})`;
+                
+                // Effet glow qui varie : maximum au début puis diminue progressivement
+                const glowIntensity = 15 + this.life * 20; // De 15 à 35 pixels de blur
+                ctx.shadowBlur = glowIntensity;
+                ctx.shadowColor = ctx.fillStyle;
+                
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+        }
+
+        function drawParticles() {
+            if (!audioContext) return;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+
+            const width = canvasContainer.offsetWidth;
+            const height = canvasContainer.offsetHeight;
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, width, height);
+
+            const scheme = colorSchemes[currentColorScheme];
+            const numBands = 64; // Plus de bandes pour plus de particules
+            
+            // Créer de nouvelles particules basées sur le spectre
+            for (let i = 0; i < numBands; i++) {
+                const freqIndex = Math.floor((i / numBands) * bufferLength);
+                const value = dataArray[freqIndex];
+                
+                if (value > 80 && Math.random() > 0.6) { // Seuil plus bas et probabilité plus haute
+                    // Position aléatoire dans toute la surface avec biais vers le centre
+                    const randomRadius = Math.random() * Math.min(width, height) * 0.4;
+                    const randomAngle = Math.random() * Math.PI * 2;
+                    const x = centerX + Math.cos(randomAngle) * randomRadius;
+                    const y = centerY + Math.sin(randomAngle) * randomRadius;
+                    
+                    // Utiliser la position relative pour la couleur (comme les autres visualiseurs)
+                    particles.push(new Particle(x, y, i / numBands, value, scheme));
+                }
+            }
+            
+            // Limiter le nombre de particules
+            if (particles.length > 800) {
+                particles = particles.slice(-800);
+            }
+            
+            // Update et dessiner les particules
+            ctx.shadowBlur = 0;
+            const margin = 100; // Marge pour laisser les particules sortir un peu
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                const freqIndex = Math.floor(p.freqRatio * bufferLength);
+                const energy = dataArray[freqIndex] / 255;
+                
+                p.update(energy);
+                
+                // Supprimer si la vie est épuisée ou si trop loin hors écran
+                if (p.life <= 0 || p.x < -margin || p.x > width + margin || p.y < -margin || p.y > height + margin) {
+                    particles.splice(i, 1);
+                } else {
+                    p.draw(ctx);
+                }
+            }
+        }
+
+        function drawWaveRing() {
+            if (!audioContext) return;
+            
+            const bufferLength = analyser.fftSize;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+
+            const width = canvasContainer.offsetWidth;
+            const height = canvasContainer.offsetHeight;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const baseRadius = Math.min(width, height) / 3;
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, width, height);
+
+            const scheme = colorSchemes[currentColorScheme];
+
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 15;
+
+            ctx.beginPath();
+
+            for (let i = 0; i < bufferLength; i++) {
+                const angle = (Math.PI * 2 * i) / bufferLength;
+                const v = dataArray[i] / 128.0;
+                const displacement = (v - 1) * baseRadius * 0.5;
+                const radius = baseRadius + displacement;
+                
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+
+            ctx.closePath();
+            
+            // Créer un gradient pour tout le cercle
+            const gradient = ctx.createLinearGradient(centerX - baseRadius, centerY, centerX + baseRadius, centerY);
+            for (let i = 0; i <= 5; i++) {
+                const ratio = i / 5;
+                const hue = scheme.hueStart + ratio * scheme.hueRange;
+                gradient.addColorStop(ratio, `hsl(${hue}, ${scheme.saturation}%, 50%)`);
+            }
+            ctx.strokeStyle = gradient;
+            ctx.shadowColor = `hsl(${scheme.hueStart + scheme.hueRange / 2}, ${scheme.saturation}%, 50%)`;
+            ctx.stroke();
+        }
+
+        function drawMirrored() {
+            if (!audioContext) return;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+
+            const width = canvasContainer.offsetWidth;
+            const height = canvasContainer.offsetHeight;
+            const centerY = height / 2;
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, width, height);
+
+            const bars = 64;
+            const spacing = 2;
+            const totalSpacing = spacing * (bars - 1);
+            const barWidth = (width - totalSpacing) / bars;
+            
+            const minFreq = 60;
+            const sampleRate = audioContext.sampleRate;
+            const startBin = Math.floor(minFreq / (sampleRate / 2) * bufferLength);
+            
+            const scheme = colorSchemes[currentColorScheme];
+
+            for (let i = 0; i < bars; i++) {
+                const logPosition = Math.pow(i / bars, 2.5);
+                const freqIndex = Math.floor(startBin + logPosition * (bufferLength - startBin));
+                const nextFreqIndex = Math.floor(startBin + Math.pow((i + 1) / bars, 2.5) * (bufferLength - startBin));
+                
+                let sum = 0;
+                let count = 0;
+                for (let j = freqIndex; j < nextFreqIndex && j < bufferLength; j++) {
+                    sum += dataArray[j];
+                    count++;
+                }
+                
+                const avgValue = count > 0 ? sum / count : 0;
+                const barHeight = (avgValue / 255) * (height / 2);
+
+                const hue = scheme.hueStart + (i / bars) * scheme.hueRange;
+                const brightness = scheme.brightnessBase + (avgValue / 255) * scheme.brightnessRange;
+                ctx.fillStyle = `hsl(${hue}, ${scheme.saturation}%, ${brightness}%)`;
+                
+                if (avgValue > 180) {
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = ctx.fillStyle;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                const x = i * (barWidth + spacing);
+                // Barre du haut (vers le haut)
+                ctx.fillRect(x, centerY - barHeight, barWidth, barHeight);
+                // Barre du bas (vers le bas) - miroir
+                ctx.fillRect(x, centerY, barWidth, barHeight);
+            }
+        }
+
         function drawWaterfall() {
             if (!audioContext) return;
             
@@ -1549,7 +2072,7 @@
             const width = canvasContainer.offsetWidth;
             const height = canvasContainer.offsetHeight;
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, width, height);
 
             const bars = 96;
@@ -1613,8 +2136,73 @@
             }
         }
 
+        function updateReactiveColors() {
+            if (!audioContext) return;
+            
+            // Ne changer de couleur que toutes les 2 secondes minimum
+            const now = Date.now();
+            if (now - lastColorChange < 2000) return;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+            
+            // Analyser les 3 bandes de fréquence (bass, mid, treble)
+            const bassEnd = Math.floor(bufferLength * 0.1);
+            const midEnd = Math.floor(bufferLength * 0.4);
+            
+            let bassSum = 0, midSum = 0, trebleSum = 0;
+            
+            for (let i = 0; i < bassEnd; i++) {
+                bassSum += dataArray[i];
+            }
+            for (let i = bassEnd; i < midEnd; i++) {
+                midSum += dataArray[i];
+            }
+            for (let i = midEnd; i < bufferLength; i++) {
+                trebleSum += dataArray[i];
+            }
+            
+            const bassAvg = bassSum / bassEnd;
+            const midAvg = midSum / (midEnd - bassEnd);
+            const trebleAvg = trebleSum / (bufferLength - midEnd);
+            
+            // Déterminer la fréquence dominante
+            const max = Math.max(bassAvg, midAvg, trebleAvg);
+            
+            // Ne changer que si l'énergie est suffisamment forte
+            if (max < 120) return;
+            
+            let targetScheme;
+            if (max === bassAvg && bassAvg > midAvg * 1.2) {
+                // Bass dominant = couleurs chaudes (fire, neon)
+                targetScheme = Math.random() > 0.5 ? 'fire' : 'neon';
+            } else if (max === midAvg && midAvg > trebleAvg * 1.2) {
+                // Mid dominant = couleurs naturelles (nature, ocean)
+                targetScheme = Math.random() > 0.5 ? 'nature' : 'ocean';
+            } else if (max === trebleAvg && trebleAvg > bassAvg * 1.2) {
+                // Treble dominant = couleurs froides (ice, ocean)
+                targetScheme = Math.random() > 0.5 ? 'ice' : 'ocean';
+            } else {
+                // Pas assez de différence, ne pas changer
+                return;
+            }
+            
+            // Changer de schéma seulement si différent
+            if (currentColorScheme !== targetScheme) {
+                currentColorScheme = targetScheme;
+                lastColorChange = now;
+                updateColorButtonsUI();
+            }
+        }
+
         function updateVisualization() {
             if (!analyser) return;
+
+            // Mode Reactive Colors: analyser les fréquences dominantes
+            if (reactiveColorsMode) {
+                updateReactiveColors();
+            }
 
             switch (currentMode) {
                 case 'bars':
@@ -1631,6 +2219,18 @@
                     break;
                 case 'waterfall':
                     drawWaterfall();
+                    break;
+                case 'mirrored':
+                    drawMirrored();
+                    break;
+                case 'waveRing':
+                    drawWaveRing();
+                    break;
+                case 'particles':
+                    drawParticles();
+                    break;
+                case 'oscilloXY':
+                    drawOscilloXY();
                     break;
             }
 
@@ -1715,6 +2315,182 @@
         }
 
         audio.volume = 0.7;
+
+        // Fullscreen handling
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                // Enter fullscreen
+                if (vuContainer.requestFullscreen) {
+                    vuContainer.requestFullscreen();
+                } else if (vuContainer.webkitRequestFullscreen) {
+                    vuContainer.webkitRequestFullscreen();
+                }
+            } else {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        });
+
+        // Listen for ESC key to exit fullscreen
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && (document.fullscreenElement || document.webkitFullscreenElement)) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+                return;
+            }
+
+            // Keyboard shortcuts
+            switch(e.key) {
+                case ' ': // Space - Play/Pause
+                    e.preventDefault();
+                    playButton.click();
+                    break;
+                
+                case 'ArrowLeft': // Previous track
+                    e.preventDefault();
+                    if (playlist.length > 0 && currentTrackIndex > 0) {
+                        prevTrackBtn.click();
+                    }
+                    break;
+                
+                case 'ArrowRight': // Next track
+                    e.preventDefault();
+                    if (playlist.length > 0 && currentTrackIndex < playlist.length - 1) {
+                        nextTrackBtn.click();
+                    }
+                    break;
+                
+                case 'ArrowUp': // Volume up
+                    e.preventDefault();
+                    audio.volume = Math.min(1, audio.volume + 0.05);
+                    volumeSlider.value = audio.volume;
+                    volumeValue.textContent = Math.round(audio.volume * 100) + '%';
+                    const upPercentage = audio.volume * 100;
+                    volumeSlider.style.background = `linear-gradient(to right, #10b981 0%, #10b981 ${upPercentage}%, #1f2937 ${upPercentage}%, #1f2937 100%)`;
+                    break;
+                
+                case 'ArrowDown': // Volume down
+                    e.preventDefault();
+                    audio.volume = Math.max(0, audio.volume - 0.05);
+                    volumeSlider.value = audio.volume;
+                    volumeValue.textContent = Math.round(audio.volume * 100) + '%';
+                    const downPercentage = audio.volume * 100;
+                    volumeSlider.style.background = `linear-gradient(to right, #10b981 0%, #10b981 ${downPercentage}%, #1f2937 ${downPercentage}%, #1f2937 100%)`;
+                    break;
+                
+                case 'f':
+                case 'F': // Fullscreen
+                    e.preventDefault();
+                    fullscreenBtn.click();
+                    break;
+                
+                case 'c':
+                case 'C': // Change color scheme
+                    e.preventDefault();
+                    if (!reactiveColorsMode) {
+                        const currentIndex = colorSchemesArray.indexOf(currentColorScheme);
+                        const nextIndex = (currentIndex + 1) % colorSchemesArray.length;
+                        currentColorScheme = colorSchemesArray[nextIndex];
+                        updateColorButtonsUI();
+                    }
+                    break;
+                
+                case 'r':
+                case 'R': // Toggle Reactive Colors
+                    e.preventDefault();
+                    reactiveColorsBtn.click();
+                    break;
+                
+                case '1':
+                case '2':
+                case '3':
+                case '4':
+                case '5':
+                case '6':
+                case '7':
+                case '8':
+                case '9': // Change visualizer
+                    e.preventDefault();
+                    const index = parseInt(e.key) - 1;
+                    if (index < visualizerMap.length) {
+                        const mode = visualizerMap[index];
+                        currentMode = mode;
+                        
+                        // Update UI
+                        vuModeButtons.forEach(btn => {
+                            btn.classList.remove('active');
+                            if (btn.dataset.mode === mode) {
+                                btn.classList.add('active');
+                            }
+                        });
+                        
+                        // Switch display
+                        if (mode === 'bars') {
+                            vuMeters.classList.remove('hidden');
+                            canvasContainer.classList.add('hidden');
+                        } else {
+                            vuMeters.classList.add('hidden');
+                            canvasContainer.classList.remove('hidden');
+                            setupCanvas();
+                        }
+                    }
+                    break;
+            }
+        });
+
+        // Reactive Colors button
+        reactiveColorsBtn.addEventListener('click', () => {
+            reactiveColorsMode = !reactiveColorsMode;
+            
+            if (reactiveColorsMode) {
+                reactiveColorsBtn.classList.add('active');
+                reactiveIndicator.classList.remove('hidden');
+                // Désactiver visuellement les boutons de couleur
+                colorButtons.forEach(btn => {
+                    btn.style.opacity = '0.3';
+                    btn.style.pointerEvents = 'none';
+                });
+            } else {
+                reactiveColorsBtn.classList.remove('active');
+                reactiveIndicator.classList.add('hidden');
+                // Réactiver les boutons de couleur
+                colorButtons.forEach(btn => {
+                    btn.style.opacity = '1';
+                    btn.style.pointerEvents = 'auto';
+                });
+                
+                // Mettre à jour l'UI pour refléter la couleur actuelle
+                updateColorButtonsUI();
+            }
+        });
+
+        // Update color buttons UI
+        function updateColorButtonsUI() {
+            colorButtons.forEach(btn => {
+                if (btn.dataset.color === currentColorScheme) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Handle fullscreen change (resize canvas when entering/exiting)
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+        function handleFullscreenChange() {
+            if (currentMode !== 'bars') {
+                setupCanvas();
+            }
+        }
 
         window.addEventListener('resize', () => {
             if (currentMode !== 'bars') {
