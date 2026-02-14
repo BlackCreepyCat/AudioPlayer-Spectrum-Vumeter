@@ -1,3 +1,7 @@
+New Version, with more visualizers :
+<img width="1317" height="1284" alt="image" src="https://github.com/user-attachments/assets/49e49139-aa33-4390-9c73-14045fd697b3" />
+
+Old Version : 
 <img width="1506" height="1265" alt="image" src="https://github.com/user-attachments/assets/f37dea38-322b-47ef-b473-2071e748649e" />
 
 <img width="1509" height="1265" alt="image" src="https://github.com/user-attachments/assets/1ea69a92-cfbb-4028-a925-3cd128b34b42" />
